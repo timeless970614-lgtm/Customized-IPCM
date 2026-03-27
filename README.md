@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
-Intel&reg; Performance Counter Monitor (Intel&reg; PCM)
+Customized Performance Counter Monitor
 --------------------------------------------------------------------------------
 
 [![CodeQL](https://github.com/intel/pcm/actions/workflows/codeql.yml/badge.svg?branch=master)](https://github.com/intel/pcm/security/code-scanning/tools/CodeQL/status)
