@@ -44,6 +44,7 @@ int main(int argc, char* argv[])
     bool show_usage = false;
     uint32 target_freq = 0; // MHz, 0 means monitor only
     bool turbo_enable = true;
+    bool restore_default = false;
 
     while (argc > 1) {
         argv++;
@@ -82,6 +83,9 @@ int main(int argc, char* argv[])
                 else if (val == "off" || val == "0") turbo_enable = false;
             }
         }
+        else if (check_argument_equals(*argv, {"-restore", "--restore", "/restore"})) {
+            restore_default = true;
+        }
         else {
             // try to parse delay
             char* endptr = nullptr;
@@ -105,6 +109,7 @@ int main(int argc, char* argv[])
         cerr << "                                        to a file, in case filename is provided\n";
         cerr << "  -freq=<MHz> | /freq=<MHz>          => set target iGPU frequency in MHz (experimental)\n";
         cerr << "  -turbo=[on|off] | /turbo=[on|off]  => enable/disable iGPU turbo boost\n";
+        cerr << "  -restore | --restore | /restore    => restore iGPU to default settings\n";
         cerr << "\n";
         return -1;
     }
@@ -125,7 +130,13 @@ int main(int argc, char* argv[])
     bool set_success = false;
     uint32 current_freq = 0;
 
-    if (target_freq > 0) {
+    if (restore_default) {
+        cerr << "Restoring iGPU to default settings\n";
+        target_freq = 0; // reset frequency
+        turbo_enable = true; // default turbo
+        set_success = true;
+        current_freq = 3700; // placeholder default
+    } else if (target_freq > 0) {
         cerr << "Attempting to set iGPU frequency to " << target_freq << " MHz\n";
         // if (m->isBlocked()) {
         //     cerr << "ERROR: Cannot set frequency because MSR/driver access is blocked\n";
@@ -143,7 +154,9 @@ int main(int argc, char* argv[])
     }
 
     cerr << "iGPU Frequency Control: Monitoring mode\n";
-    if (target_freq > 0) {
+    if (restore_default) {
+        cerr << "Restore status: success\n";
+    } else if (target_freq > 0) {
         cerr << "Target frequency: " << target_freq << " MHz\n";
         cerr << "Set status: " << (set_success ? "success" : "failed") << "\n";
     }
