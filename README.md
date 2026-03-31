@@ -1,6 +1,8 @@
 --------------------------------------------------------------------------------
-Customized Performance Counter Monitor
+Customized Performance Counter Monitor (Customized-IPCM)
 --------------------------------------------------------------------------------
+
+A customized version of Intel® PCM with extended iGPU frequency control capabilities.
 
 [![CodeQL](https://github.com/intel/pcm/actions/workflows/codeql.yml/badge.svg?branch=master)](https://github.com/intel/pcm/security/code-scanning/tools/CodeQL/status)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/intel/pcm/badge)](https://securityscorecards.dev/viewer/?uri=github.com/intel/pcm)
@@ -52,6 +54,23 @@ PCM provides a number of command-line utilities for real-time monitoring:
 - **pcm-raw**: [program arbitrary **core** and **uncore** events by specifying raw register event ID encoding](doc/PCM_RAW_README.md)
 - **pcm-bw-histogram**: collect memory bandwidth utilization histogram
 
+### Custom Tools (Customized-IPCM Extensions)
+
+- **pcm-igpu** : iGPU (Intel integrated graphics) frequency monitoring and control utility
+  - Monitor real-time iGPU frequency
+  - Set target frequency for power/performance tuning
+  - Enable/disable iGPU turbo boost
+  - Restore default power settings
+  
+  ```
+  pcm-igpu                     # Monitor iGPU frequency at 1s interval
+  pcm-igpu 0.1                 # Monitor at 100ms interval
+  pcm-igpu -freq=1200          # Set iGPU to 1200 MHz
+  pcm-igpu -turbo=off          # Disable turbo boost
+  pcm-igpu -restore            # Reset to defaults
+  pcm-igpu -csv=log.csv        # Output to CSV file
+  ```
+
 Graphical front ends:
 - **pcm Grafana dashboard** :  front-end for Grafana (in [scripts/grafana](scripts/grafana) directory). Full Grafana Readme is [here](scripts/grafana/README.md)
 ![pcm grafana output](https://raw.githubusercontent.com/wiki/intel/pcm/pcm-dashboard.png)
@@ -69,8 +88,8 @@ Building PCM Tools
 Clone PCM repository with submodules:
 
 ```
-git clone --recursive https://github.com/intel/pcm
-cd pcm
+git clone --recursive https://github.com/timeless970614-lgtm/Customized-IPCM
+cd Customized-IPCM
 ```
 
 or clone the repository first, and then update submodules with:
