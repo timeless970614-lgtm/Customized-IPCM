@@ -1,205 +1,206 @@
---------------------------------------------------------------------------------
-Customized Performance Counter Monitor (Customized-IPCM)
---------------------------------------------------------------------------------
+# Customized-IPCM
 
-A customized version of Intel® PCM with extended iGPU frequency control capabilities.
+**Customized Intel Performance Counter Monitor** — 基于 Intel PCM 的定制版，扩展了 iGPU 频率控制功能。
 
-[![CodeQL](https://github.com/intel/pcm/actions/workflows/codeql.yml/badge.svg?branch=master)](https://github.com/intel/pcm/security/code-scanning/tools/CodeQL/status)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/intel/pcm/badge)](https://securityscorecards.dev/viewer/?uri=github.com/intel/pcm)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/8652/badge)](https://www.bestpractices.dev/projects/8652)
+---
 
-[PCM Tools](#pcm-tools) | [Building PCM](#building-pcm-tools) | [Downloading Pre-Compiled PCM](#downloading-pre-compiled-pcm-tools) | [FAQ](#frequently-asked-questions-faq) | [API Documentation](#pcm-api-documentation) | [Environment Variables](#pcm-environment-variables) | [Compilation Options](#custom-compilation-options)
+## 与 Intel PCM 的区别
 
-Intel&reg; Performance Counter Monitor (Intel&reg; PCM) is an application programming interface (API) and a set of tools based on the API to monitor performance and energy metrics of Intel&reg; Core&trade;, Xeon&reg;, Atom&trade; and Xeon Phi&trade; processors. PCM works on Linux, Windows, Mac OS X, FreeBSD, DragonFlyBSD and ChromeOS operating systems.
+| 特性 | Intel PCM (原版) | Customized-IPCM (本仓库) |
+|------|-----------------|-------------------------|
+| CPU 性能监控 | ✅ | ✅ |
+| 内存带宽监控 | ✅ | ✅ |
+| PCIe/NUMA 监控 | ✅ | ✅ |
+| **iGPU 频率监控** | ❌ | ✅ **新增** |
+| **iGPU 频率控制** | ❌ | ✅ **新增** |
+| **iGPU Turbo 开关** | ❌ | ✅ **新增** |
+| 维护者 | Intel Corporation | Zhoou |
 
-*Github repository statistics:* ![Custom badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fhetthbszh0.execute-api.us-east-2.amazonaws.com%2Fdefault%2Fpcm-clones) ![Custom badge](https://img.shields.io/endpoint?url=https%3A%2F%2F5urjfrshcd.execute-api.us-east-2.amazonaws.com%2Fdefault%2Fpcm-yesterday-clones) ![Custom badge](https://img.shields.io/endpoint?url=https%3A%2F%2Fcsqqh18g3l.execute-api.us-east-2.amazonaws.com%2Fdefault%2Fpcm-today-clones)
+本仓库 fork 自 [intel/pcm](https://github.com/intel/pcm)，主要新增了 **pcm-igpu** 工具，用于监控和控制 Intel 集成显卡的频率和功耗状态。
 
-We welcome bug reports and enhancement requests, which can be submitted via the "Issues" section on GitHub. For those interested in contributing to the code, please refer to the guidelines outlined in the CONTRIBUTING.md file.
+---
 
---------------------------------------------------------------------------------
-Current Build Status
---------------------------------------------------------------------------------
+## 新增工具：pcm-igpu
 
-- Linux: [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/intel/pcm/linux_make.yml?branch=master)](https://github.com/intel/pcm/actions/workflows/linux_make.yml?query=branch%3Amaster)
-- Windows: [![Build status](https://ci.appveyor.com/api/projects/status/github/intel/pcm?branch=master&svg=true)](https://ci.appveyor.com/project/opcm/pcm)
-- FreeBSD: [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/intel/pcm/freebsd_build.yml?branch=master)](https://github.com/intel/pcm/actions/workflows/freebsd_build.yml?query=branch%3Amaster)
-- OS X: [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/intel/pcm/macosx_build.yml?branch=master)](https://github.com/intel/pcm/actions/workflows/macosx_build.yml?query=branch%3Amaster)
-- Docker container: [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/intel/pcm/docker.yml?branch=master)](doc/DOCKER_README.md)
+`pcm-igpu` 是本仓库的核心新增功能，提供 iGPU 频率的实时监控和控制能力。
 
---------------------------------------------------------------------------------
-PCM Tools
---------------------------------------------------------------------------------
+### 功能特性
 
-PCM provides a number of command-line utilities for real-time monitoring:
+- 📊 **实时频率监控** — 持续采样 iGPU 运行频率
+- ⚡ **频率控制** — 设置目标频率进行功耗/性能调优
+- 🔥 **Turbo 控制** — 开启/关闭 iGPU Turbo Boost
+- 🔄 **恢复默认** — 一键重置 iGPU 电源设置
+- 📝 **CSV 输出** — 支持数据导出用于后续分析
 
-- **pcm** : basic processor monitoring utility (instructions per cycle, core frequency (including Intel(r) Turbo Boost Technology), memory and Intel(r) Quick Path Interconnect bandwidth, local and remote memory bandwidth, cache misses, core and CPU package sleep C-state residency, core and CPU package thermal headroom, cache utilization, CPU and memory energy consumption)
+### 使用方法
 
-![pcm output](https://github.com/intel/pcm/assets/25432609/88485ff5-dc7c-4a1c-974f-8396f03829dc)
+```bash
+# 监控 iGPU 频率（默认 1 秒间隔）
+pcm-igpu
 
-- **pcm-sensor-server** : pcm collector exposing metrics over http in JSON or Prometheus (exporter text based) format ([how-to](doc/PCM-EXPORTER.md)). Also available as a [docker container](doc/DOCKER_README.md). More info about Global PCM events is [here](doc/PCM-SENSOR-SERVER-README.md).
-- **pcm-memory** : monitor memory bandwidth (per-channel and per-DRAM DIMM rank)
-![pcm-memory output](https://raw.githubusercontent.com/wiki/intel/pcm/pcm-memory.x.JPG)
-- **pcm-accel** : [monitor Intel® In-Memory Analytics Accelerator (Intel® IAA), Intel® Data Streaming Accelerator (Intel® DSA) and Intel® QuickAssist Technology (Intel® QAT)  accelerators](doc/PCM_ACCEL_README.md)
-![image](https://user-images.githubusercontent.com/25432609/218480696-42ade94f-e0c3-4000-9dd8-39a0e75a210e.png)
+# 以 100ms 间隔高频采样
+pcm-igpu 0.1
 
-- **pcm-latency** : monitor L1 cache miss and DDR/PMM memory latency
-- **pcm-pcie** : monitor PCIe bandwidth per-socket
-- **pcm-iio** : [monitor PCIe bandwidth per PCIe bus/device](doc/PCM_IIO_README.md)
+# 设置 iGPU 目标频率为 1200 MHz
+pcm-igpu -freq=1200
 
-![pcm-iio output](https://raw.githubusercontent.com/wiki/intel/pcm/pcm-iio.png)
-- **pcm-numa** : monitor local and remote memory accesses
-- **pcm-power** : monitor sleep and energy states of processor, Intel(r) Quick Path Interconnect, DRAM memory, reasons of CPU frequency throttling and other energy-related metrics
-- **pcm-tsx**: monitor performance metrics for Intel(r) Transactional Synchronization Extensions
-- **pcm-core** and **pmu-query**: query and monitor arbitrary processor core events
-- **pcm-raw**: [program arbitrary **core** and **uncore** events by specifying raw register event ID encoding](doc/PCM_RAW_README.md)
-- **pcm-bw-histogram**: collect memory bandwidth utilization histogram
+# 关闭 Turbo Boost（限制最大频率）
+pcm-igpu -turbo=off
 
-### Custom Tools (Customized-IPCM Extensions)
+# 恢复 iGPU 默认电源设置
+pcm-igpu -restore
 
-- **pcm-igpu** : iGPU (Intel integrated graphics) frequency monitoring and control utility
-  - Monitor real-time iGPU frequency
-  - Set target frequency for power/performance tuning
-  - Enable/disable iGPU turbo boost
-  - Restore default power settings
-  
-  ```
-  pcm-igpu                     # Monitor iGPU frequency at 1s interval
-  pcm-igpu 0.1                 # Monitor at 100ms interval
-  pcm-igpu -freq=1200          # Set iGPU to 1200 MHz
-  pcm-igpu -turbo=off          # Disable turbo boost
-  pcm-igpu -restore            # Reset to defaults
-  pcm-igpu -csv=log.csv        # Output to CSV file
-  ```
-
-Graphical front ends:
-- **pcm Grafana dashboard** :  front-end for Grafana (in [scripts/grafana](scripts/grafana) directory). Full Grafana Readme is [here](scripts/grafana/README.md)
-![pcm grafana output](https://raw.githubusercontent.com/wiki/intel/pcm/pcm-dashboard.png)
-- **pcm-sensor** :  front-end for KDE KSysGuard
-- **pcm-service** :  front-end for Windows perfmon
-
-There are also utilities for reading/writing model specific registers (**pcm-msr**), PCI configuration registers (**pcm-pcicfg**), memory mapped registers (**pcm-mmio**) and TPMI registers (**pcm-tpmi**) supported on Linux, Windows, Mac OS X and FreeBSD.
-
-And finally a daemon that stores core, memory and QPI counters in shared memory that can be be accessed by non-root users.
-
---------------------------------------------------------------------------------
-Building PCM Tools
---------------------------------------------------------------------------------
-
-Clone PCM repository with submodules:
-
+# 输出 CSV 格式到文件
+pcm-igpu -csv=igpu_log.csv
 ```
+
+### 频率范围
+
+典型 Intel UHD Graphics 频率范围：
+- **最小频率**：300 MHz
+- **最大非 Turbo**：1650 MHz  
+- **最大 Turbo**：1950 MHz
+
+### 命令行参数
+
+| 参数 | 说明 |
+|------|------|
+| `-h, --help` | 显示帮助信息 |
+| `-csv[=file]` | CSV 格式输出（可指定文件） |
+| `-freq=<MHz>` | 设置目标频率 |
+| `-turbo=[on\|off]` | 开启/关闭 Turbo |
+| `-restore` | 恢复默认设置 |
+| `<delay>` | 采样间隔（秒） |
+
+---
+
+## 原有 PCM 工具
+
+本仓库保留了 Intel PCM 的全部原有工具：
+
+### 核心监控工具
+
+| 工具 | 功能 |
+|------|------|
+| `pcm` | CPU 核心频率、IPC、缓存命中率、功耗等基础监控 |
+| `pcm-memory` | 内存带宽监控（按通道/DIMM） |
+| `pcm-pcie` | PCIe 带宽监控 |
+| `pcm-numa` | 本地/远程内存访问监控 |
+| `pcm-power` | CPU 电源状态、C-state、频率节流原因 |
+| `pcm-latency` | L1 缓存未命中、内存延迟 |
+| `pcm-iio` | PCIe 设备级带宽监控 |
+
+### 高级工具
+
+| 工具 | 功能 |
+|------|------|
+| `pcm-accel` | IAA/DSA/QAT 加速器监控 |
+| `pcm-tsx` | TSX 事务性能监控 |
+| `pcm-core` | 任意 PMU 事件查询 |
+| `pcm-raw` | 原始 MSR 事件编程 |
+| `pcm-msr` | MSR 读写工具 |
+| `pcm-mmio` | MMIO 寄存器访问 |
+
+### 服务端工具
+
+| 工具 | 功能 |
+|------|------|
+| `pcm-sensor-server` | HTTP/Prometheus 指标导出 |
+| `pcm-service` | Windows perfmon 集成 |
+
+---
+
+## 编译
+
+### 依赖
+
+- CMake >= 3.5
+- C++17 编译器
+- pthread
+
+### 编译步骤
+
+```bash
+# 克隆仓库（含子模块）
 git clone --recursive https://github.com/timeless970614-lgtm/Customized-IPCM
 cd Customized-IPCM
-```
 
-or clone the repository first, and then update submodules with:
+# 创建构建目录
+mkdir build && cd build
 
-```
-git submodule update --init --recursive
-```
-
-Install cmake (and libasan on Linux) then:
-
-```
-mkdir build
-cd build
+# 配置
 cmake ..
-cmake --build .
-```
-You will get all the utilities (pcm, pcm-memory, etc) in `build/bin` directory.
-'--parallel' can be used for faster building:
-```
+
+# 编译（可加 --parallel 加速）
 cmake --build . --parallel
-```
-Debug is default on Windows. Specify config to build Release:
-```
+
+# Windows Release 构建
 cmake --build . --config Release
 ```
-On Windows and MacOs additional drivers and steps are required. Please find instructions here: [WINDOWS_HOWTO.md](doc/WINDOWS_HOWTO.md) and [MAC_HOWTO.txt](doc/MAC_HOWTO.txt).
 
-FreeBSD/DragonFlyBSD-specific details can be found in [FREEBSD_HOWTO.txt](doc/FREEBSD_HOWTO.txt)
+编译产物位于 `build/bin/` 目录。
 
-![pcm-build-run-2](https://user-images.githubusercontent.com/25432609/205663554-c4fa1724-6286-495a-9dbd-0104de3f535f.gif)
+### Windows 额外步骤
 
---------------------------------------------------------------------------------
-Downloading Pre-Compiled PCM Tools
---------------------------------------------------------------------------------
+Windows 需要安装内核驱动以访问 MSR。详见 [doc/WINDOWS_HOWTO.md](doc/WINDOWS_HOWTO.md)。
 
-- Linux:
-  * Ubuntu/Debian: `sudo apt install pcm`
-  * openSUSE: `sudo zypper install pcm`
-  * RHEL8.5 or later: `sudo dnf install pcm` 
-  * Fedora: `sudo yum install pcm`
-  * RPMs and DEBs with the *latest* PCM version for RHEL/SLE/Ubuntu/Debian/openSUSE/etc distributions (binary and source) are available [here](https://software.opensuse.org/download/package?package=pcm&project=home%3Aopcm)
-- Windows: download PCM binaries as [appveyor build service](https://ci.appveyor.com/project/opcm/pcm/history) artifacts and required Visual C++ Redistributable from [www.microsoft.com](https://www.microsoft.com/en-us/download/details.aspx?id=48145). Additional steps and drivers are required, see [WINDOWS_HOWTO.md](doc/WINDOWS_HOWTO.md).
-- Docker: see [instructions on how to use pcm-sensor-server pre-compiled container from docker hub](doc/DOCKER_README.md).
+---
 
---------------------------------------------------------------------------------
-Executing PCM tools under non-root user on Linux
---------------------------------------------------------------------------------
+## 运行要求
 
-Executing PCM tools under an unprivileged user on a Linux operating system is feasible. However, there are certain prerequisites that need to be met, such as having Linux perf_event support for your processor in the Linux kernel version you are currently running. To successfully run the PCM tools, you need to set the `/proc/sys/kernel/perf_event_paranoid` setting to -1 as root once:
+### Linux
 
-```
-echo -1 > /proc/sys/kernel/perf_event_paranoid
-```
+大多数工具需要 root 权限，或配置 perf_event：
 
-and configure two specific environment variables when running the tools under a non-root user:
+```bash
+# 允许非 root 用户访问性能计数器
+echo -1 | sudo tee /proc/sys/kernel/perf_event_paranoid
 
-```
+# 非 root 运行时设置环境变量
 export PCM_NO_MSR=1
 export PCM_KEEP_NMI_WATCHDOG=1
 ```
 
-For instance, you can execute the following commands to set the environment variables and run pcm:
+### Windows
+
+需要安装 MSR 驱动（见编译步骤中的文档链接）。
+
+---
+
+## 项目结构
 
 ```
-export PCM_NO_MSR=1
-export PCM_KEEP_NMI_WATCHDOG=1
-pcm
+Customized-IPCM/
+├── src/
+│   ├── pcm-igpu.cpp      # [新增] iGPU 频率控制工具
+│   ├── pcm.cpp           # CPU 监控主程序
+│   ├── pcm-memory.cpp    # 内存带宽监控
+│   ├── cpucounters.cpp   # PCM 核心库
+│   └── ...
+├── doc/                  # 文档
+├── scripts/              # 脚本和 Grafana dashboard
+├── CMakeLists.txt        # 构建配置
+└── README.md             # 本文件
 ```
 
-or (to run the pcm sensor server as non-root):
+---
 
-```
-PCM_NO_MSR=1 PCM_KEEP_NMI_WATCHDOG=1 pcm-sensor-server
-```
+## 致谢
 
-Please keep in mind that when executing PCM tools under an unprivileged user on Linux, certain PCM metrics may be unavailable. This limitation specifically affects metrics that rely solely on direct MSR (Model-Specific Register) register access. Due to the restricted privileges of the user, accessing these registers is not permitted, resulting in the absence of corresponding metrics.
+本项目基于 [Intel PCM](https://github.com/intel/pcm) 开发，感谢 Intel Corporation 的开源贡献。
 
---------------------------------------------------------------------------------
-Frequently Asked Questions (FAQ)
---------------------------------------------------------------------------------
+新增功能由 Zhoou 开发维护。
 
-PCM's frequently asked questions (FAQ) are located [here](doc/FAQ.md).
+---
 
---------------------------------------------------------------------------------
-PCM API documentation
---------------------------------------------------------------------------------
+## 许可证
 
-PCM API documentation is embedded in the source code and can be generated into html format from source using Doxygen (www.doxygen.org).
+BSD-3-Clause（与上游 Intel PCM 保持一致）。
 
---------------------------------------------------------------------------------
-PCM environment variables
---------------------------------------------------------------------------------
+---
 
-The list of PCM environment variables is located [here](doc/ENVVAR_README.md)
+## 相关链接
 
---------------------------------------------------------------------------------
-Custom compilation options
---------------------------------------------------------------------------------
-The list of custom compilation options is located [here](doc/CUSTOM-COMPILE-OPTIONS.md)
-
---------------------------------------------------------------------------------
-Packaging
---------------------------------------------------------------------------------
-Packaging with CPack is supported on Debian and Redhat/SUSE system families.
-To create DEB of RPM package need to call cpack after building in build folder:
-```
-cd build
-cpack
-```
-This creates package:
-- "pcm-VERSION-Linux.deb" on Debian family systems;
-- "pcm-VERSION-Linux.rpm" on Redhat/SUSE-family systems.
-Packages contain pcm-\* binaries and required for usage opCode-\* files.
+- [Intel PCM 原版仓库](https://github.com/intel/pcm)
+- [PCM 文档](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-pcm-tools-collecting-performance-data.html)
+- [问题反馈](https://github.com/timeless970614-lgtm/Customized-IPCM/issues)
