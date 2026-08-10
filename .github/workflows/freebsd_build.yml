@@ -25,7 +25,7 @@ jobs:
         submodules: recursive
     - name: build in FreeBSD VM
       id: build
-      uses: cross-platform-actions/action@2d97d42e1972a17b045fd709a422f7e55a86230d
+      uses: cross-platform-actions/action@e3d398ccb5a2c7515317e19d84b92baf2ae5ed71
       with:
         memory: 2048
         shell: sh
